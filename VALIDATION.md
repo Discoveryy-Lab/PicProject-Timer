@@ -1,0 +1,56 @@
+# Local validation record
+
+Recorded **10 December 2026**, on Ubuntu 22.04.5 LTS, x86-64, using native Docker Engine 29.1.3.
+
+## XC8 firmware build
+
+| Check | Result |
+| --- | --- |
+| `./build.sh` | Passed: XC8 4.00 compiled all four C files and generated `build/PicTimer.hex`; no firmware warnings or errors with `-Wall -Wextra` |
+| Compiler/device pack | Official Linux XC8 4.00 archive and PIC16Fxxx_DFP 1.9.176, each checked against the Dockerfile's pinned SHA-256 hash |
+| Default active-buzzer build | 2024 / 8192 program words (24.7%); 92 / 368 RAM bytes (25.0%); both configuration words emitted |
+| Passive-buzzer configuration | Separate temporary source copy compiled successfully with `BUZZER_PASSIVE = 1`: 2036 program words and 93 RAM bytes; project default remains active buzzer |
+| HEX integrity/configuration inspection | Every Intel HEX record checksum valid; configuration word 0x2007 = `0x23E4`, word 0x2008 = `0x3FFF` |
+| Internal oscillator | Source selects `FOSC = INTRC_NOCLKOUT`, runtime `OSCCON = 0x71`, and `_XTAL_FREQ = 8000000UL`; generated configuration word has the required oscillator selection |
+| `./build.sh --version` | Passed: reports Microchip MPLAB XC8 C Compiler V4.00 |
+| `bash -n build.sh upload.sh` | Passed: both scripts accepted |
+| Manual source and diff review | Reviewed the XC8 port, fixed-width types, state transitions, timer calculation, bounded I2C waits, wiring tables and diagram |
+
+The second default build succeeded using the cached compiler image with networking disabled during compilation. The supplied `build/PicTimer.hex` is the **active-buzzer** build. Rebuild after changing hardware settings in `firmware/config.h`.
+
+Compiler image: `discovery-pictimer-xc8:4.00`
+
+```text
+Image ID:
+sha256:e3a4650c3a6500ba8baad6af098f6d2a0f333f8cb0595c04524dc91cfa54136d
+
+Default HEX SHA-256:
+43c94886a130e6d9007e563e0ebd8f64a625e8ec6b6638fe322656db25234c34
+```
+
+The Docker setup emitted legacy-builder and package manual-page notices. The firmware compiler itself emitted no warnings. No compiler or programmer libraries were installed natively on the host. No automated firmware test suite was added or run.
+
+## Docker programmer checks
+
+These checks were completed earlier on the same date; the programmer implementation remains in place.
+
+| Check | Result |
+| --- | --- |
+| `./upload.sh --build` | Passed: upstream programmer compiled and image created |
+| `./upload.sh --help` / `--tool-help` | Passed: wrapper usage and containerized programmer help shown |
+| Device database query | PIC16F887 listed under Midrange/Standard; database version 2.63.229 |
+| `./upload.sh --detect` without connected hardware | Expected refusal: exit 1 with `No USB PICkit 2 found`; no target operation attempted |
+
+Programmer version: **PICkit 2 minus v1.23.04**. Image tag: `discovery-pictimer-pk2cmd:1`.
+
+```text
+sha256:9a1571bbcb419d2c9285ea2c8d045e7511fad42203c1ba4938eb972851641169
+```
+
+## Still required on the real circuit
+
+1. **Confirm hardware details**: LCD address/mapping, active or passive buzzer, keypad connector order and the documented 5 V power/ICSP wiring. No external crystal is used.
+2. **Connect PICkit 2 and the powered PIC16F887** to confirm real USB access and detection. No PICkit 2 was connected during these local checks.
+3. **Program and verify the real PIC**, then follow the README first-board checklist, including pause/edit/resume, held keys, alarm acknowledgment, timer wraparound and timing accuracy.
+
+A successful XC8 build validates compiler acceptance, device fit and HEX generation. It does not establish actual LCD/keypad operation, successful physical programming or measured countdown accuracy.

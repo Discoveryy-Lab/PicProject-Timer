@@ -1,0 +1,16 @@
+# Generated firmware/build products; keep source and build scripts.
+build/*
+!build/.gitkeep
+*.hex
+*.asm
+*.lst
+*.mcl
+*.emcl
+*.dbg
+*.dlt
+*.log
+*.bmk
+*.brk
+*.cp
+*.ini
+*.user
