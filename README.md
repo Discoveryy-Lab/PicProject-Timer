@@ -56,8 +56,8 @@ The LED and buzzer repeat **250 ms on, 250 ms off** until any key is pressed. Th
 
 | Connection | PIC signal | DIP pin |
 | --- | --- | --- |
-| Keypad R1 / R2 / R3 / R4 | RD0 / RD1 / RD2 / RD3 | 19 / 20 / 21 / 22 |
-| Keypad C1 / C2 / C3 / C4 | RB0 / RB1 / RB2 / RB3 | 33 / 34 / 35 / 36 |
+| Keypad R1 / R2 / R3 / R4 | RB0 / RB1 / RB2 / RB3 | 33 / 34 / 35 / 36 |
+| Keypad C1 / C2 / C3 / C4 | RB4 / RB5 / RB6 / RB7 | 37 / 38 / 39 / 40 |
 | LCD SCL | RC3/SCL | 18 |
 | LCD SDA | RC4/SDA | 23 |
 | LED output | RD4 | 27 |
@@ -74,7 +74,7 @@ The firmware enables internal pull-ups on the four keypad column inputs. It driv
 
 [Open the full-resolution PNG](wiring.png). The editable drawing generator is `docs/generate_wiring.py` (requires Pillow).
 
-This diagram shows **normal standalone operation**, with PICkit disconnected and power supplied by regulated 5 V and ground. Keep the keypad, LCD, LED, buzzer driver and 10 kΩ MCLR pull-up connected. Pins 39 and 40 are unused during operation. The firmware already stored in the PIC runs without the programmer. This is a connection diagram, viewed by signal name rather than breadboard position. The pin table above and the ICSP table below give the individual physical pins. **The PIC uses its internal 8 MHz oscillator: pins 13 and 14 stay unconnected.**
+This diagram shows **normal standalone operation**, with PICkit disconnected and power supplied by regulated 5 V and ground. Keep the keypad, LCD, LED, buzzer driver and 10 kΩ MCLR pull-up connected. All eight keypad wires use PORTB. Pins 39 and 40 are keypad columns during operation and programming pins only while loading firmware. The firmware already stored in the PIC runs without the programmer. This is a connection diagram, viewed by signal name rather than breadboard position. The pin table above and the ICSP table below give the individual physical pins. **The PIC uses its internal 8 MHz oscillator: pins 13 and 14 stay unconnected.**
 
 ```mermaid
 flowchart LR
@@ -94,8 +94,8 @@ flowchart LR
     SUPPLY --- GND
     V5 ---|"PIC pins 11 and 32"| PIC
     GND ---|"PIC pins 12 and 31"| PIC
-    KEYS ---|"R1→19, R2→20, R3→21, R4→22"| PIC
-    KEYS ---|"C1→33, C2→34, C3→35, C4→36"| PIC
+    KEYS ---|"R1→33, R2→34, R3→35, R4→36"| PIC
+    KEYS ---|"C1→37, C2→38, C3→39, C4→40"| PIC
     PIC ---|"18→SCL, 23→SDA"| LCD
     V5 ---|"VCC"| LCD
     GND ---|"GND"| LCD
@@ -116,16 +116,16 @@ Add one **100 nF capacitor between pins 11 and 12** and another **between pins 3
 
 | Matrix line | Keys on that line | Connect to PIC |
 | --- | --- | --- |
-| R1 | `1`, `2`, `3`, `A` | RD0, pin 19 |
-| R2 | `4`, `5`, `6`, `B` | RD1, pin 20 |
-| R3 | `7`, `8`, `9`, `C` | RD2, pin 21 |
-| R4 | `*`, `0`, `#`, `D` | RD3, pin 22 |
-| C1 | `1`, `4`, `7`, `*` | RB0, pin 33 |
-| C2 | `2`, `5`, `8`, `0` | RB1, pin 34 |
-| C3 | `3`, `6`, `9`, `#` | RB2, pin 35 |
-| C4 | `A`, `B`, `C`, `D` | RB3, pin 36 |
+| R1 | `1`, `2`, `3`, `A` | RB0, pin 33 |
+| R2 | `4`, `5`, `6`, `B` | RB1, pin 34 |
+| R3 | `7`, `8`, `9`, `C` | RB2, pin 35 |
+| R4 | `*`, `0`, `#`, `D` | RB3, pin 36 |
+| C1 | `1`, `4`, `7`, `*` | RB4, pin 37 |
+| C2 | `2`, `5`, `8`, `0` | RB5, pin 38 |
+| C3 | `3`, `6`, `9`, `#` | RB6, pin 39 |
+| C4 | `A`, `B`, `C`, `D` | RB7, pin 40 |
 
-Use continuity mode on the disconnected keypad to identify its eight wires if the connector is unlabeled. Do not assume the connector order matches this table. The new fourth column connects to **RB3, pin 36**. Low-voltage programming is disabled in the firmware so RB3 works as a keypad input.
+Use continuity mode on the disconnected keypad to identify its eight wires if the connector is unlabeled. Do not assume the connector order matches this table. Rows R1–R4 use RB0–RB3 and columns C1–C4 use RB4–RB7. Low-voltage programming is disabled so RB3 can drive a row. Internal pull-ups are enabled only on RB4–RB7. RD0–RD3 are now unused.
 
 ### Supply, LED and buzzer
 
@@ -151,7 +151,7 @@ Use an HD44780-compatible 16×2 LCD with a **PCF8574/PCF8574A I²C backpack**. D
 
 ### PICkit 2 ICSP connector — programming only
 
-Connect the programmer only when loading or changing firmware, then disconnect it for standalone operation. Programming through ICSP requires the connections below; power and ground alone do not carry programming data. If programming the loose PIC in a suitable socket adapter instead, return it to the circuit afterward.
+**Disconnect all eight keypad wires before ICSP detection, programming or verification**, because columns C3/C4 share RB6/RB7 with the programmer. Connect the programmer only when loading or changing firmware, then disconnect it and reconnect the keypad for standalone operation. Programming through ICSP requires the connections below; power and ground alone do not carry programming data. If programming the loose PIC in a suitable socket adapter instead, return it to the circuit afterward.
 
 | PICkit 2 pin | Signal | Circuit connection |
 | --- | --- | --- |
@@ -299,7 +299,7 @@ Upstream: [pk2cmd-minus](https://github.com/cjacker/pk2cmd-minus). This is commu
 
 ## 5. Upload to the PIC
 
-1. **Wire the unpowered circuit** using the ICSP table, then connect PICkit 2 to USB.
+1. **Disconnect the keypad**, then wire the unpowered circuit using the ICSP table and connect PICkit 2 to USB.
 2. **Apply external regulated 5 V** to the circuit, including both PIC supply pairs and a shared ground.
 3. **Detect the target** before writing:
 
@@ -317,7 +317,7 @@ Upstream: [pk2cmd-minus](https://github.com/cjacker/pk2cmd-minus). This is commu
 
    Uploading replaces the current firmware and may replace EEPROM, ID and configuration contents. The wrapper first confirms PIC16F887, then programs and verifies it. On success it releases MCLR; the externally powered board starts running. If programming or verification fails, treat the installed firmware as incomplete until a successful retry.
 
-5. **Check the visible behaviour** using the first-board checklist below.
+5. **Disconnect power and PICkit, reconnect the keypad, then restore 5 V** and check the visible behaviour using the first-board checklist below.
 
 To compare memory with the same HEX later, without erasing or writing:
 

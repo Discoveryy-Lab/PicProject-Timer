@@ -15,17 +15,17 @@ static uint16_t candidate_since;
 static uint16_t last_scan;
 
 void led_set(uint8_t on) {
-    /* Whole-port write avoids read/modify/write on shared row/LED pins.
-       Row latches stay low; TRISD selects one driven row at a time. */
+    /* RD4 is the LED output. The keypad uses PORTB exclusively. */
     if (on) PORTD = 0x10;
     else PORTD = 0;
 }
 
 void keypad_init(void) {
     PORTD = 0;
-    TRISD = 0xEF;              /* RD4 LED output; rows initially high impedance. */
-    TRISB = 0xFF;
-    WPUB = 0x0F;               /* RB0..RB3 column pull-ups; LVP is disabled. */
+    TRISD = 0xEF;              /* RD4 LED output; all other PORTD pins inputs. */
+    PORTB = 0;                /* Row output latches stay low. */
+    TRISB = 0xFF;             /* All keypad pins initially high impedance. */
+    WPUB = 0xF0;              /* RB4..RB7 column pull-ups; LVP is disabled. */
     OPTION_REGbits.nRBPU = 0;  /* Global PORTB pull-up enable (active low). */
     candidate = MANY_KEYS;
     stable = MANY_KEYS;
@@ -45,9 +45,9 @@ static uint8_t scan_keys(void) {
     found = NO_KEY;
     for (row = 0; row < 4; row++) {
         /* Inactive rows float, preventing output shorts with multiple keys. */
-        TRISD = (uint8_t)(0xEF & ~(1U << row));
+        TRISB = (uint8_t)(0xFF & ~(1U << row));
         __delay_us(10);
-        columns = (uint8_t)(~PORTB & 0x0F);
+        columns = (uint8_t)((PORTB ^ 0xFFU) >> 4);
         for (column = 0; column < 4; column++) {
             if (columns & (1 << column)) {
                 count++;
@@ -55,7 +55,7 @@ static uint8_t scan_keys(void) {
             }
         }
     }
-    TRISD = 0xEF;
+    TRISB = 0xFF;
     if (count > 1) return MANY_KEYS;
     return found;
 }

@@ -70,10 +70,10 @@ for x, pin in ((1430, 12), (1780, 31)):
 card((110, 390, 900, 1130), '4 × 4 MATRIX KEYPAD')
 text(140, 465, 'Identify row/column wires with continuity.', 27)
 rows = [
-    ('R1', '1  2  3  A', 'RD0', 19), ('R2', '4  5  6  B', 'RD1', 20),
-    ('R3', '7  8  9  C', 'RD2', 21), ('R4', '*  0  #  D', 'RD3', 22),
-    ('C1', '1  4  7  *', 'RB0', 33), ('C2', '2  5  8  0', 'RB1', 34),
-    ('C3', '3  6  9  #', 'RB2', 35), ('C4', 'A  B  C  D', 'RB3', 36)]
+    ('R1', '1  2  3  A', 'RB0', 33), ('R2', '4  5  6  B', 'RB1', 34),
+    ('R3', '7  8  9  C', 'RB2', 35), ('R4', '*  0  #  D', 'RB3', 36),
+    ('C1', '1  4  7  *', 'RB4', 37), ('C2', '2  5  8  0', 'RB5', 38),
+    ('C3', '3  6  9  #', 'RB6', 39), ('C4', 'A  B  C  D', 'RB7', 40)]
 for i, (name, keys, port, pin) in enumerate(rows):
     y=600+i*65
     text(145, y, f'{name}    [{keys}]', 29, anchor='lm')
@@ -118,7 +118,7 @@ resistor(1100, 1163, 1100, 1260, '10 kΩ')
 wire([(1100, 1260), (1100, 1290), (1250, 1290)])
 dot(1250, 1290)
 text(145, 1650, 'Keep the 10 kΩ MCLR pull-up connected.', 27)
-text(145, 1700, 'Pins 39 / 40: unused during normal use.', 27)
+text(145, 1700, 'Unplug keypad before ICSP programming.', 27)
 text(145, 1750, 'Connect ALL ground symbols together.', 27)
 
 # LED: series resistor and explicit polarity.

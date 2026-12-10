@@ -78,13 +78,13 @@ After a key starts the timer, `previous` is refreshed so time spent before that 
 
 ## 4. Keypad scanning and one event per press
 
-`scan_keys()` activates one row at a time by making it a low output. Other rows remain inputs. It reads the four pulled-up column pins: a pressed key pulls one low. The 16-entry array maps a standard 4×4 layout: `1 2 3 A`, `4 5 6 B`, `7 8 9 C`, `* 0 # D`. Columns C1–C4 connect to RB0–RB3; the fourth column uses physical pin 36. All controls use this keypad, with no separate pushbuttons. A–D do not change the editor, but still pause a running timer or acknowledge DONE. Low-voltage programming stays disabled to free RB3 from its PGM function.
+`scan_keys()` activates one row at a time by making it a low output. Other rows remain inputs. It reads the four pulled-up column pins: a pressed key pulls one low. The 16-entry array maps a standard 4×4 layout: `1 2 3 A`, `4 5 6 B`, `7 8 9 C`, `* 0 # D`. The entire keypad uses PORTB: rows R1–R4 connect to RB0–RB3 (pins 33–36), and columns C1–C4 connect to RB4–RB7 (pins 37–40). All controls use this keypad, with no separate pushbuttons. A–D do not change the editor, but still pause a running timer or acknowledge DONE. Low-voltage programming stays disabled to free RB3 from its PGM function.
 
 `keypad_get_key()` runs a scan approximately every 5 ms. A new candidate must remain unchanged for at least 25 ms before it becomes the stable value. `armed` becomes true only after a stable all-keys-released condition.
 
 On a valid press, the function returns the key once and clears `armed`. Further scans while held return no event. A stable release re-arms it. A multi-key result disarms input until release. The same mechanism prevents a held pause key or acknowledgment key from typing into the editor.
 
-`led_set()` writes a whole PORTD value rather than modifying a single bit. RD0–RD3 row latches stay low; `TRISD` chooses which row is driven. This keeps LED writes and row scanning from corrupting one another through the PIC's port read/modify/write behaviour.
+`scan_keys()` leaves the PORTB output latches low and changes `TRISB` to drive one row at a time. `WPUB = 0xF0` enables only the upper four column pull-ups, and the input is inverted and shifted right four bits to form the column mask. After each scan all eight pins return to inputs. `led_set()` controls RD4 on PORTD independently; RD0–RD3 are unused. Disconnect the keypad during ICSP detection/programming/verification because RB6/RB7 are shared with PICkit.
 
 ## 5. Screen and alarm
 
