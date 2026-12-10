@@ -8,13 +8,13 @@ Recorded **10 December 2026**, on Ubuntu 22.04.5 LTS, x86-64, using native Docke
 | --- | --- |
 | `./build.sh` | Passed: XC8 4.00 compiled all four C files and generated `build/PicTimer.hex`; no firmware warnings or errors with `-Wall -Wextra` |
 | Compiler/device pack | Official Linux XC8 4.00 archive and PIC16Fxxx_DFP 1.9.176, each checked against the Dockerfile's pinned SHA-256 hash |
-| Default active-buzzer build | 2037 / 8192 program words (24.9%); 92 / 368 RAM bytes (25.0%); both configuration words emitted |
-| Passive-buzzer configuration | Separate temporary source copy compiled successfully with `BUZZER_PASSIVE = 1`: 2049 program words and 93 RAM bytes; project default remains active buzzer |
+| Default active-buzzer build | 2083 / 8192 program words (25.4%); 92 / 368 RAM bytes (25.0%); both configuration words emitted |
+| Passive-buzzer configuration | Separate temporary source copy compiled successfully with `BUZZER_PASSIVE = 1`: 2095 program words and 93 RAM bytes; project default remains active buzzer |
 | HEX integrity/configuration inspection | Every Intel HEX record checksum valid; configuration word 0x2007 = `0x23E4`, word 0x2008 = `0x3FFF` |
 | Internal oscillator | Source selects `FOSC = INTRC_NOCLKOUT`, runtime `OSCCON = 0x71`, and `_XTAL_FREQ = 8000000UL`; generated configuration word has the required oscillator selection |
 | `./build.sh --version` | Passed: reports Microchip MPLAB XC8 C Compiler V4.00 |
 | `bash -n build.sh upload.sh` | Passed: both scripts accepted |
-| Manual source and diff review | Reviewed the XC8 port, fixed-width types, state transitions, timer calculation, bounded I2C waits, PORTB-only scan, upper-nibble input mask and pull-ups, A–D handling, wiring tables and regenerated PNG (visually inspected) |
+| Manual source and diff review | Reviewed the XC8 port, fixed-width types, state transitions, timer calculation, bounded I2C waits, PORTB-only scan, upper-nibble input mask and pull-ups, A–D handling, three-pulse startup sequence before LCD initialization, wiring tables and regenerated PNG (visually inspected) |
 
 The second default build succeeded using the cached compiler image with networking disabled during compilation. The supplied `build/PicTimer.hex` is the **active-buzzer** build. Rebuild after changing hardware settings in `firmware/config.h`.
 
@@ -25,7 +25,7 @@ Image ID:
 sha256:e3a4650c3a6500ba8baad6af098f6d2a0f333f8cb0595c04524dc91cfa54136d
 
 Default HEX SHA-256:
-1607a05da93bced2617be0d19bdca81818b271f6003f52bc05c7b0579f4a674b
+c02ca668f2f8ff35d178f280ca42f5be6dbcdcac257adcac7a6a831bd1545622
 ```
 
 The Docker setup emitted legacy-builder and package manual-page notices. The firmware compiler itself emitted no warnings. No compiler or programmer libraries were installed natively on the host. No automated firmware test suite was added or run.
@@ -51,6 +51,6 @@ sha256:9a1571bbcb419d2c9285ea2c8d045e7511fad42203c1ba4938eb972851641169
 
 1. **Confirm hardware details**: LCD address/mapping, active or passive buzzer, keypad connector order and the documented 5 V power/ICSP wiring. Disconnect the keypad before ICSP operations because RB6/RB7 are shared. No external crystal is used.
 2. **Connect PICkit 2 and the powered PIC16F887** to confirm real USB access and detection. No PICkit 2 was connected during these local checks.
-3. **Program and verify the real PIC**, then follow the README first-board checklist, including pause/edit/resume, held keys, alarm acknowledgment, timer wraparound and timing accuracy.
+3. **Program and verify the real PIC**, then follow the README first-board checklist, including three synchronized LED/buzzer startup pulses, pause/edit/resume, held keys, alarm acknowledgment, timer wraparound and timing accuracy.
 
 A successful XC8 build validates compiler acceptance, device fit and HEX generation. It does not establish actual LCD/keypad operation, successful physical programming or measured countdown accuracy.

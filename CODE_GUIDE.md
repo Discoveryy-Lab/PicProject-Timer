@@ -2,6 +2,8 @@
 
 Read `firmware/main.c` first. It contains the application's behaviour; the other C files handle hardware details.
 
+At boot, `main()` initializes the board and timer interrupt, then calls `startup_signal()`. It pulses the LED and buzzer together three times, with approximately 150 ms on/off intervals, before initializing the LCD and opening the editor. The short startup delay is intentional; the countdown has not started and interrupts keep driving the buzzer. Power-up and other resets both run this sequence.
+
 ## 1. The three states
 
 ```mermaid

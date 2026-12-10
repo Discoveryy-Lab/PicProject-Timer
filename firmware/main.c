@@ -56,6 +56,18 @@ static void outputs_set(uint8_t on) {
     buzzer_enabled = on;      /* ISR applies active level or passive tone. */
 }
 
+static void startup_signal(void) {
+    uint8_t pulse;
+
+    /* Timer interrupts stay enabled to drive either buzzer type. */
+    for (pulse = 0; pulse < 3; pulse++) {
+        outputs_set(1);
+        __delay_ms(150);
+        outputs_set(0);
+        __delay_ms(150);
+    }
+}
+
 static void reset_editor(void) {
     uint8_t i;
 
@@ -237,6 +249,7 @@ void main(void) {
 
     board_init();
     timebase_init();
+    startup_signal();
     lcd_init();
     if (!lcd_ready()) lcd_fault();
     reset_editor();

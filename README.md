@@ -8,7 +8,7 @@ Firmware is written for **Microchip MPLAB XC8 on Linux**, using the **internal 8
 
 ## 1. User operation
 
-On power-up, the display shows a blinking cursor over the first digit:
+On power-up or reset, the LED and buzzer pulse together **three times** (approximately 150 ms on and 150 ms off per pulse). This startup signal runs before LCD initialization, so it also works if the LCD is disconnected. Both outputs then turn off and the display shows a blinking cursor over the first digit:
 
 ```text
 SET HH:MM:SS
@@ -371,7 +371,7 @@ These checks require the real circuit and a successfully compiled HEX.
 
 | Check | Expected result |
 | --- | --- |
-| Power-up and zero start | Zeroed editor; `#` beyond zero refuses to start |
+| Power-up and zero start | Three LED/buzzer pulses, then zeroed editor; `#` beyond zero refuses to start |
 | Entry, navigation and limits | `*` stops at first digit; `#` advances; minute/second tens reject `6`–`9` |
 | Short run and borrowing | `00:00:03` lasts three seconds; `00:01:00` becomes `00:00:59` after one second |
 | Pause/edit/resume and held keys | First press only pauses (including A–D); release and next number press edits; hold produces no repeat; resume retains edited value |
