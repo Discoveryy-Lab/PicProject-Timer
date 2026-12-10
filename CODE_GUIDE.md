@@ -96,7 +96,7 @@ LCD columns are zero-based. Time starts at column 4; the expression `4 + i + i /
 
 `alarm_update()` uses elapsed time to switch the LED and buzzer gate every 250 ms. It never waits in a delay loop, so keypad scanning continues throughout the alarm.
 
-`lcd_i2c.c` sends each LCD byte as two four-bit nibbles through the PCF8574. It pulses Enable for each nibble and uses short hardware delays where required. The address in `config.h` is seven-bit; the driver shifts it left once for the I²C write address. An address NACK or reported start error marks the LCD offline. `lcd_fault()` silences the buzzer and flashes the LED quickly until reset. The driver uses the PIC's MSSP registers directly. `i2c_wait_idle()` and `i2c_write()` have bounded polling loops, so a stuck bus or incomplete transfer reports an error rather than blocking indefinitely. On error it disables MSSP to release the bus, then waits for the user to repair the connection and reset; it does not try automatic bus recovery.
+`lcd_i2c.c` sends each LCD byte as two four-bit nibbles through the PCF8574. It pulses Enable for each nibble and uses short hardware delays where required. The address in `config.h` is seven-bit; the driver shifts it left once for the I²C write address. An address NACK or reported start error marks the LCD offline. `lcd_fault()` silences the alarm, pauses a running timer, flashes the LED quickly and retries LCD initialization about once per second. It scans keys for chirp feedback without editing during the fault. The driver uses the PIC's MSSP registers directly. `i2c_wait_idle()` and `i2c_write()` have bounded polling loops, so a stuck bus or incomplete transfer reports an error rather than blocking indefinitely. On error it disables MSSP to release the bus, then the application retries initialization; this does not implement clock-pulse bus clearing.
 
 ## 6. What to change, and where
 
@@ -125,3 +125,7 @@ The compiler is deliberately separate: `build.sh` runs Linux XC8 in its own Dock
 The `#pragma config` lines in `main.c` select the internal oscillator and other configuration words. `board_init()` then sets `OSCCON = 0x71` for 8 MHz. XC8's named bit fields, such as `INTCONbits.GIE` and `PIR1bits.TMR2IF`, access the same hardware used by the earlier implementation.
 
 The LCD driver configures MSSP for 100 kHz with `SSPADD = 19`. It starts a transfer, writes the shifted address and data byte, checks ACK, then issues STOP. Both the bus-control wait and transmit-completion wait have finite retry counts. The short polling delays run with interrupts enabled, so the hardware timebase continues.
+
+## Native Linux and K150
+
+See [NATIVE_LINUX.md](NATIVE_LINUX.md) for direct XC8 compilation and the K150 ZIF workflow. `build-native.sh` compiles the same four C files with the same device pack settings. `programmer-k150/run.py` uses PicPro, requires a matching PIC16F887 ID before erase, and checks program/EEPROM plus configuration readback. It accepts `--port` and `--hex` for native paths. `key_click()` enables the ISR-driven buzzer for 30 ms after each debounced key event; startup still pulses RD4/pin 27 and the buzzer together three times.

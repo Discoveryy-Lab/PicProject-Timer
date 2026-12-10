@@ -68,6 +68,13 @@ static void startup_signal(void) {
     }
 }
 
+static void key_click(void) {
+    /* Brief audible feedback; no LED flash for ordinary key presses. */
+    buzzer_enabled = 1;
+    __delay_ms(30);
+    buzzer_enabled = 0;
+}
+
 static void reset_editor(void) {
     uint8_t i;
 
@@ -229,15 +236,38 @@ static void display_update(void) {
 }
 
 static void lcd_fault(void) {
-    /* LCD error: silence the alarm and flash the LED until reset.
-       The I2C driver has bounded waits, including for a stuck bus. */
-    outputs_set(0);
-    while (1) {
-        led_set(1);
-        __delay_ms(100);
-        led_set(0);
-        __delay_ms(100);
+    uint16_t now;
+    uint16_t blink_changed;
+    uint16_t retry_started;
+    uint8_t fault_led;
+
+    /* The last LCD text may remain visible after a communication error.
+       Pause a running timer; retry the display without disabling the keypad. */
+    if (state == RUNNING) {
+        seconds_to_digits();
+        state = EDITING;
+        paused = 1;
+        selected_digit = 0;
     }
+    outputs_set(0);
+    fault_led = 0;
+    blink_changed = clock_ms();
+    retry_started = blink_changed;
+    while (!lcd_ready()) {
+        now = clock_ms();
+        if ((uint16_t)(now - blink_changed) >= 100) {
+            blink_changed = now;
+            fault_led = !fault_led;
+            led_set(fault_led);
+        }
+        if (keypad_get_key(now)) key_click();
+        if ((uint16_t)(now - retry_started) >= 1000) {
+            retry_started = now;
+            lcd_init();
+        }
+    }
+    outputs_set(0);
+    redraw = 1;
 }
 
 void main(void) {
@@ -265,6 +295,7 @@ void main(void) {
         key = keypad_get_key(now);
         before_key = state;
         handle_key(key);
+        if (key) key_click();
         if (before_key == EDITING && state == RUNNING)
             previous = clock_ms();  /* Exclude time before the start press. */
 

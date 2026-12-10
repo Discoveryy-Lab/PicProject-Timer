@@ -2,9 +2,11 @@
 
 A keypad-controlled countdown timer built around the **PIC16F887**, a **4×4 matrix keypad**, a **16×2 I²C LCD**, an LED and a buzzer.
 
-Firmware is written for **Microchip MPLAB XC8 on Linux**, using the **internal 8 MHz oscillator**. Programming uses **PICkit 2 through a local Docker image on Linux**, so the programmer's compiler and USB libraries stay inside the container.
+**Current hardware: K150 with the PIC in its ZIF socket.** Follow [Native Linux build and upload](NATIVE_LINUX.md) for the complete terminal workflow without Docker. `build-native.sh` uses XC8 directly; the Python adapter in `programmer-k150/run.py` programs and verifies the PIC. The older Docker/PICkit 2 workflow below remains available for that programmer only.
 
-**Delivery status:** the Linux build and upload tools are provided. `./build.sh` creates the firmware HEX, including oscillator/configuration words. See [Validation status](#validation-status) for the recorded compiler results; real circuit and PICkit programming checks remain separate.
+Firmware is written for **Microchip MPLAB XC8 on Linux**, using the **internal 8 MHz oscillator**. The current programming route uses **K150 in its ZIF socket**; the original PICkit 2 scripts are an alternative for that hardware.
+
+**Delivery status:** the Linux build and upload tools are provided. `./build-native.sh` creates the firmware HEX, including oscillator/configuration words. See [Validation status](#validation-status) for recorded results. The native setup has not yet been executed; real circuit operation and successful chip programming remain unverified.
 
 ## 1. User operation
 
@@ -24,6 +26,8 @@ SET HH:MM:SS
 | `A`–`D` | No editing action; like any key, pause a running timer or acknowledge DONE |
 
 All user controls are on the keypad; no separate pushbuttons are connected.
+
+Each debounced key press produces a brief buzzer chirp. If the LCD reports a communication error, the LED flashes quickly, a running timer pauses and LCD initialization retries about once per second. Keys still chirp during that fault, but do not edit until the LCD recovers.
 
 Hours range from `00` to `99`; minutes and seconds range from `00` to `59`. The tens digits for minutes and seconds reject `6`–`9`. Starting `00:00:00` shows `SET TIME > ZERO` and keeps the editor open.
 
@@ -363,7 +367,7 @@ For a guided explanation of each function and the interrupt/main-loop relationsh
 
 The internal oscillator keeps the circuit simple, but this is a practical hobby timer rather than a precision clock. Oscillator error accumulates over long intervals and varies with conditions. Accurate multi-hour operation would justify a suitable external crystal and corresponding firmware/project timing changes. Resuming also intentionally restarts the fractional second.
 
-The 16-bit millisecond counter wraps about every 65.5 seconds. All elapsed-time comparisons use unsigned subtraction, so normal wraparound is handled. The main loop must continue servicing work within one full wrap. I²C waits are bounded: a NACK, bus held low or transfer timeout latches the display fault and releases the MSSP drivers. The fault handler silences the alarm and flashes the LED quickly until reset. Fix the wiring/address and reset; there is no automatic bus recovery.
+The 16-bit millisecond counter wraps about every 65.5 seconds. All elapsed-time comparisons use unsigned subtraction, so normal wraparound is handled. The main loop must continue servicing work within one full wrap. I²C waits are bounded: a NACK, bus held low or transfer timeout latches the display fault and releases the MSSP drivers. The fault handler silences the alarm, pauses a running timer, flashes the LED quickly and retries LCD initialization about once per second. Keys still chirp but do not edit until recovery. This does not repair physical wiring or implement clock-pulse bus clearing.
 
 ## 7. First-board checklist
 
@@ -386,7 +390,7 @@ Also observe several minutes of countdown across the millisecond wrap, verify th
 | `Docker Engine is unavailable` | Start Docker/check daemon access with `docker info`; do not install native programmer dependencies |
 | `No USB PICkit 2 found` | Check USB cable and connection; this wrapper expects VID:PID `04d8:0033` |
 | PICkit visible but PIC detection fails | Check external 5 V, both supply pairs, MCLR, PGD/PGC orientation, ground and short ICSP leads |
-| Blank LCD or fast LED flash | Adjust contrast; check address, PCF8574 mapping, SDA/SCL and pull-ups; reset after repair |
+| Blank LCD or fast LED flash | Adjust contrast; check address, PCF8574 mapping, SDA/SCL and pull-ups; initialization retries automatically |
 | Wrong keypad characters or held-key symptoms | Confirm physical row/column wiring and a full release between presses; check supply stability |
 | Buzzer clicks or stays quiet | Confirm active/passive setting, transistor polarity/pinout, rated voltage and buzzer wiring |
 | Countdown runs at the wrong speed | Match project clock, runtime oscillator and Timer2 settings; use the required 8 MHz setup |

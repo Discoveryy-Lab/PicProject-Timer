@@ -1,5 +1,15 @@
 # Local validation record
 
+## Latest change: key feedback, LCD retries and native instructions
+
+The latest firmware build completed with XC8 4.00: **2176 / 8192 program words, 92 / 368 RAM bytes**, no compiler warnings in the captured build log. It adds 30 ms key chirps, retains three synchronized startup pulses on buzzer/LED RD4 (pin 27), and retries failed LCD initialization while scanning keys. This compilation used the existing compiler container before the request to use native commands; **the new native installation/build instructions have not been executed**. No automated tests were run for these changes.
+
+Current `build/PicTimer.hex` SHA-256: `87ff541d22ec29a45278cbe53946805a482a2b718dce5ea896a92fd0020f132d`.
+
+K150 PicPro revision `4b835b409983481c8c3dd2e0c813ba3303f02c41` successfully read programmer model code **3**, protocol **P18A**. A read-only chip identification attempt returned **0x0000**; the adapter rejected it. **No erase or programming was performed.** Successful programming, configuration readback and operation of the current firmware on the physical circuit remain unverified. The native guide uses the same PicPro revision in a Python 3.12 environment.
+
+The results below describe earlier builds and the original PICkit 2 tooling; their memory counts and HEX hash are historical.
+
 Recorded **10 December 2026**, on Ubuntu 22.04.5 LTS, x86-64, using native Docker Engine 29.1.3. Current firmware uses a **4×4 keypad with no separate pushbuttons**; all eight wires use **PORTB**: rows RB0–RB3 (pins 33–36), columns RB4–RB7 (pins 37–40).
 
 ## XC8 firmware build

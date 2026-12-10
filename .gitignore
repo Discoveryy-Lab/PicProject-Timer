@@ -1,4 +1,6 @@
 # Generated firmware/build products; keep source and build scripts.
+.venv-k150/
+__pycache__/
 build/*
 !build/.gitkeep
 *.hex

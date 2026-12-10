@@ -65,7 +65,7 @@ static void expander_write(uint8_t value) {
         if (!i2c_stop()) failed = 1;
     }
     if (failed) {
-        online = 0;           /* Latch fault until reset. */
+        online = 0;           /* Stay offline until the next lcd_init() retry. */
         SSPCONbits.SSPEN = 0; /* Release the peripheral's bus drivers. */
     }
 }
