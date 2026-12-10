@@ -101,26 +101,25 @@ text(2330, 910, 'Default: PCF8574, address 0x27.', 27)
 text(2330, 955, 'SCL and SDA each need a 4.7 kΩ pull-up', 27)
 text(2330, 995, 'to +5 V if the backpack has none.', 27)
 
-# Programmer, including MCLR pull-up.
-card((110, 1190, 900, 1820), 'PICkit 2 · ICSP CONNECTOR')
-kit = [(1, 'VPP / MCLR', 1290), (2, 'VDD sense', 1360), (3, 'VSS / GND', 1430),
-       (4, 'PGD / data', 1500), (5, 'PGC / clock', 1570), (6, 'AUX — leave open', 1640)]
-for pin, label, y in kit:
-    text(145, y, f'{pin}    {label}', 29, anchor='lm')
-for y, port, pin in ((1290, 'MCLR', 1), (1500, 'RB7 / PGD', 40), (1570, 'RB6 / PGC', 39)):
-    wire([(780, y), (1250, y)])
-    dot(1250, y)
-    text(1278, y, f'{port} · pin {pin}', 27, anchor='lm')
+# Standalone operation: external power, no connected programmer.
+card((110, 1190, 900, 1820), 'POWER + RESET · NORMAL USE')
+text(145, 1270, 'PICkit is disconnected after programming.', 27)
+d.rounded_rectangle((170, 1340, 720, 1570), radius=12, fill='#edf1f7', outline=GND, width=3)
+text(445, 1380, 'REGULATED 5 V DC SUPPLY', 27, bold=True, anchor='mm')
+text(205, 1450, 'Positive (+)', 29, RED)
+text(205, 1520, 'Negative (−)', 29)
+wire([(720, 1450), (1050, 1450)], RED)
+text(1060, 1450, '+5 V', 26, RED, True, 'lm')
+wire([(720, 1530), (1050, 1530)], GND)
+ground(1050, 1530)
+text(1278, 1290, 'MCLR · pin 1', 27, anchor='lm')
 power(1100, 1135)
 resistor(1100, 1163, 1100, 1260, '10 kΩ')
-wire([(1100, 1260), (1100, 1290)])
-dot(1100, 1290)
-wire([(780, 1360), (1050, 1360)], RED)
-text(1060, 1360, '+5 V', 26, RED, True, 'lm')
-wire([(780, 1430), (1050, 1430)], GND)
-ground(1050, 1430)
-text(145, 1710, 'Check the programmer’s pin-1 marker.', 27)
-text(145, 1755, 'External supply mode; PICkit senses VDD.', 26)
+wire([(1100, 1260), (1100, 1290), (1250, 1290)])
+dot(1250, 1290)
+text(145, 1650, 'Keep the 10 kΩ MCLR pull-up connected.', 27)
+text(145, 1700, 'Pins 39 / 40: unused during normal use.', 27)
+text(145, 1750, 'Connect ALL ground symbols together.', 27)
 
 # LED: series resistor and explicit polarity.
 card((2300, 1150, 3190, 1410), 'LED OUTPUT')

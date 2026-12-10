@@ -70,11 +70,11 @@ The firmware enables internal pull-ups on the four keypad column inputs. It driv
 
 ### Wiring diagram
 
-![PIC16F887 timer connections, including regulated 5 V power and PICkit 2](wiring.png)
+![PIC16F887 standalone timer connections with regulated 5 V power](wiring.png)
 
 [Open the full-resolution PNG](wiring.png). The editable drawing generator is `docs/generate_wiring.py` (requires Pillow).
 
-This is a connection diagram, viewed by signal name rather than breadboard position. The pin table above and the ICSP table below give the individual physical pins. **The PIC uses its internal 8 MHz oscillator: pins 13 and 14 stay unconnected.**
+This diagram shows **normal standalone operation**, with PICkit disconnected and power supplied by regulated 5 V and ground. Keep the keypad, LCD, LED, buzzer driver and 10 kΩ MCLR pull-up connected. Pins 39 and 40 are unused during operation. The firmware already stored in the PIC runs without the programmer. This is a connection diagram, viewed by signal name rather than breadboard position. The pin table above and the ICSP table below give the individual physical pins. **The PIC uses its internal 8 MHz oscillator: pins 13 and 14 stay unconnected.**
 
 ```mermaid
 flowchart LR
@@ -89,7 +89,6 @@ flowchart LR
     Q["NPN transistor<br/>Base / Collector / Emitter"]
     BUZ["Buzzer<br/>+ to 5 V / − to collector"]
     RESET["10 kΩ MCLR pull-up"]
-    KIT["PICkit 2<br/>ICSP pins 1–5; pin 6 unused"]
 
     SUPPLY --- V5
     SUPPLY --- GND
@@ -109,9 +108,6 @@ flowchart LR
     BUZ --- V5
     V5 --- RESET
     RESET ---|"MCLR pin 1"| PIC
-    KIT ---|"1→MCLR pin 1; 4→PGD pin 40; 5→PGC pin 39"| PIC
-    KIT ---|"2: voltage sense"| V5
-    KIT ---|"3: ground"| GND
 ```
 
 Add one **100 nF capacitor between pins 11 and 12** and another **between pins 32 and 31**, close to the PIC. Add the transistor base-to-emitter pull-down described below. If the LCD backpack has no pull-ups, fit **4.7 kΩ from SCL to 5 V** and **4.7 kΩ from SDA to 5 V**. Neither keypad rows nor keypad columns connect directly to the supply rails.
@@ -153,7 +149,9 @@ Use an HD44780-compatible 16×2 LCD with a **PCF8574/PCF8574A I²C backpack**. D
 
 `0x3F` is another common address, not a guaranteed alternative. Confirm the chip marking, address straps and backpack wiring. Adjust the address and masks in `firmware/config.h` if needed. RW is always driven low by this driver. Each I²C line needs a pull-up to 5 V; many backpacks already include these. If absent, start with **4.7 kΩ** per line. Adjust the LCD contrast trimmer before diagnosing blank text as a software problem.
 
-### PICkit 2 ICSP connector
+### PICkit 2 ICSP connector — programming only
+
+Connect the programmer only when loading or changing firmware, then disconnect it for standalone operation. Programming through ICSP requires the connections below; power and ground alone do not carry programming data. If programming the loose PIC in a suitable socket adapter instead, return it to the circuit afterward.
 
 | PICkit 2 pin | Signal | Circuit connection |
 | --- | --- | --- |
