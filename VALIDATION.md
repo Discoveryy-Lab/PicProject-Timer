@@ -1,5 +1,9 @@
 # Local validation record
 
+## Successful native K150 programming
+
+On 10 December 2026, after reconnection, the K150 identified the PIC16F887 as **0x2082** using model code **3**, protocol **P18A**. The Linux `pl2303` driver was loaded. The adapter programmed `build/PicTimer.hex` through `/dev/serial/by-id/usb-Prolific_Technology_Inc._USB-Serial_Controller-if00-port0`, verified ROM and EEPROM, and successfully compared configuration readback: **CONFIG1 0x23E4, CONFIG2 0x3FFF**. It exited successfully with `SUCCESS: program memory, EEPROM and configuration words verified.` Earlier invalid chip-ID readings were resolved on the later connection; their exact cause was not established. Actual LED, buzzer, keypad and LCD operation in the timer circuit remains unverified.
+
 ## Latest change: key feedback, LCD retries and native instructions
 
 The latest firmware build completed with XC8 4.00: **2176 / 8192 program words, 92 / 368 RAM bytes**, no compiler warnings in the captured build log. It adds 30 ms key chirps, retains three synchronized startup pulses on buzzer/LED RD4 (pin 27), and retries failed LCD initialization while scanning keys. This compilation used the existing compiler container before the request to use native commands; **the native compiler was subsequently installed and `./build-native.sh` completed successfully**, also using 2176 program words and 92 RAM bytes without compiler warnings. The cached official compiler and pack archives matched both pinned SHA-256 values before extraction into `~/.local/share/pictimer-tools`. The native uploader is now installed in `.venv-k150` with Python 3.12.13 and PicPro 0.5.0. A native `read-config` run identified K150 model 3 / P18A, then refused chip ID `0x0000`; no erase/write occurred. The guide now downloads PicPro to a `.tar.gz` file first because uv rejected the extensionless archive URL. No automated tests were run for these changes.
