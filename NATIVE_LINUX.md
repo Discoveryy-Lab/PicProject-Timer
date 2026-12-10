@@ -62,7 +62,8 @@ The pinned PicPro revision requires **Python 3.12 or newer**. This laptop has sy
 ```bash
 cd ~/Desktop/WORK/DiscoveryAcademy/PicTimer
 uv venv --python 3.12 .venv-k150
-uv pip install --python .venv-k150/bin/python 'https://codeload.github.com/Salamek/picpro/tar.gz/4b835b409983481c8c3dd2e0c813ba3303f02c41'
+curl -fL --retry 3 https://codeload.github.com/Salamek/picpro/tar.gz/4b835b409983481c8c3dd2e0c813ba3303f02c41 -o /tmp/pictimer-picpro-native.tar.gz
+uv pip install --python .venv-k150/bin/python /tmp/pictimer-picpro-native.tar.gz
 ```
 
 Use this pinned revision for its PIC16F887 erase procedure; do not substitute PIC16F877A. The project adapter refuses mismatched chip IDs before erasing and checks configuration readback after programming. K150 cannot write arbitrary CONFIG2 values for this chip: this firmware's `0x3FFF` is compatible. See [upstream PIC16F887 notes](https://github.com/Salamek/picpro/blob/4b835b409983481c8c3dd2e0c813ba3303f02c41/doc/chip-notes/16f887.md).
