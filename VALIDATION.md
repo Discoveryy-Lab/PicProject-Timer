@@ -2,7 +2,7 @@
 
 ## Latest change: key feedback, LCD retries and native instructions
 
-The latest firmware build completed with XC8 4.00: **2176 / 8192 program words, 92 / 368 RAM bytes**, no compiler warnings in the captured build log. It adds 30 ms key chirps, retains three synchronized startup pulses on buzzer/LED RD4 (pin 27), and retries failed LCD initialization while scanning keys. This compilation used the existing compiler container before the request to use native commands; **the new native installation/build instructions have not been executed**. No automated tests were run for these changes.
+The latest firmware build completed with XC8 4.00: **2176 / 8192 program words, 92 / 368 RAM bytes**, no compiler warnings in the captured build log. It adds 30 ms key chirps, retains three synchronized startup pulses on buzzer/LED RD4 (pin 27), and retries failed LCD initialization while scanning keys. This compilation used the existing compiler container before the request to use native commands; **the native compiler was subsequently installed and `./build-native.sh` completed successfully**, also using 2176 program words and 92 RAM bytes without compiler warnings. The cached official compiler and pack archives matched both pinned SHA-256 values before extraction into `~/.local/share/pictimer-tools`. The native Python uploader setup has not been executed. No automated tests were run for these changes.
 
 Current `build/PicTimer.hex` SHA-256: `87ff541d22ec29a45278cbe53946805a482a2b718dce5ea896a92fd0020f132d`.
 

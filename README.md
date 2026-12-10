@@ -6,7 +6,7 @@ A keypad-controlled countdown timer built around the **PIC16F887**, a **4×4 mat
 
 Firmware is written for **Microchip MPLAB XC8 on Linux**, using the **internal 8 MHz oscillator**. The current programming route uses **K150 in its ZIF socket**; the original PICkit 2 scripts are an alternative for that hardware.
 
-**Delivery status:** the Linux build and upload tools are provided. `./build-native.sh` creates the firmware HEX, including oscillator/configuration words. See [Validation status](#validation-status) for recorded results. The native setup has not yet been executed; real circuit operation and successful chip programming remain unverified.
+**Delivery status:** the Linux build and upload tools are provided. `./build-native.sh` creates the firmware HEX, including oscillator/configuration words. See [Validation status](#validation-status) for recorded results. The native XC8 installation and firmware build completed successfully; real circuit operation and successful chip programming remain unverified.
 
 ## 1. User operation
 
