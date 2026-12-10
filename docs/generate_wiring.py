@@ -66,16 +66,16 @@ for x, pin in ((1430, 12), (1780, 31)):
     wire([(x, 1940), (x, 2010)], GND)
     dot(x, 2010, GND)
 
-# Keypad seven-wire matrix; no power connector.
-card((110, 390, 900, 1130), '4 × 3 MATRIX KEYPAD')
+# Keypad eight-wire matrix; no extra buttons or power connector.
+card((110, 390, 900, 1130), '4 × 4 MATRIX KEYPAD')
 text(140, 465, 'Identify row/column wires with continuity.', 27)
 rows = [
-    ('R1', '1   2   3', 'RD0', 19), ('R2', '4   5   6', 'RD1', 20),
-    ('R3', '7   8   9', 'RD2', 21), ('R4', '*   0   #', 'RD3', 22),
+    ('R1', '1  2  3  A', 'RD0', 19), ('R2', '4  5  6  B', 'RD1', 20),
+    ('R3', '7  8  9  C', 'RD2', 21), ('R4', '*  0  #  D', 'RD3', 22),
     ('C1', '1  4  7  *', 'RB0', 33), ('C2', '2  5  8  0', 'RB1', 34),
-    ('C3', '3  6  9  #', 'RB2', 35)]
+    ('C3', '3  6  9  #', 'RB2', 35), ('C4', 'A  B  C  D', 'RB3', 36)]
 for i, (name, keys, port, pin) in enumerate(rows):
-    y=630+i*70
+    y=600+i*65
     text(145, y, f'{name}    [{keys}]', 29, anchor='lm')
     text(1278, y, f'{port} · pin {pin}', 29, anchor='lm')
     wire([(780, y), (1250, y)])

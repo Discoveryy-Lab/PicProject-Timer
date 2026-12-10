@@ -141,6 +141,7 @@ static void handle_key(char key) {
         if (selected_digit == 5) start_timer();
         else selected_digit++;
     }
+    else return;             /* A-D have no editing action. */
     redraw = 1;
 }
 

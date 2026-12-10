@@ -4,8 +4,10 @@
 #define NO_KEY       0
 #define MANY_KEYS    0xFF
 
-static const char keys[12] = {'1', '2', '3', '4', '5', '6',
-                              '7', '8', '9', '*', '0', '#'};
+static const char keys[16] = {'1', '2', '3', 'A',
+                              '4', '5', '6', 'B',
+                              '7', '8', '9', 'C',
+                              '*', '0', '#', 'D'};
 static uint8_t candidate;
 static uint8_t stable;
 static uint8_t armed;
@@ -23,7 +25,7 @@ void keypad_init(void) {
     PORTD = 0;
     TRISD = 0xEF;              /* RD4 LED output; rows initially high impedance. */
     TRISB = 0xFF;
-    WPUB = 0x07;               /* RB0..RB2 column pull-ups. */
+    WPUB = 0x0F;               /* RB0..RB3 column pull-ups; LVP is disabled. */
     OPTION_REGbits.nRBPU = 0;  /* Global PORTB pull-up enable (active low). */
     candidate = MANY_KEYS;
     stable = MANY_KEYS;
@@ -45,11 +47,11 @@ static uint8_t scan_keys(void) {
         /* Inactive rows float, preventing output shorts with multiple keys. */
         TRISD = (uint8_t)(0xEF & ~(1U << row));
         __delay_us(10);
-        columns = (uint8_t)(~PORTB & 0x07);
-        for (column = 0; column < 3; column++) {
+        columns = (uint8_t)(~PORTB & 0x0F);
+        for (column = 0; column < 4; column++) {
             if (columns & (1 << column)) {
                 count++;
-                found = keys[row * 3 + column];
+                found = keys[row * 4 + column];
             }
         }
     }

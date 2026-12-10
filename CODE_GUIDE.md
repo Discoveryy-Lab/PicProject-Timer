@@ -78,7 +78,7 @@ After a key starts the timer, `previous` is refreshed so time spent before that 
 
 ## 4. Keypad scanning and one event per press
 
-`scan_keys()` activates one row at a time by making it a low output. Other rows remain inputs. It reads the three pulled-up column pins: a pressed key pulls one low. The array maps the row/column pair to `1`–`9`, `*`, `0`, `#`.
+`scan_keys()` activates one row at a time by making it a low output. Other rows remain inputs. It reads the four pulled-up column pins: a pressed key pulls one low. The 16-entry array maps a standard 4×4 layout: `1 2 3 A`, `4 5 6 B`, `7 8 9 C`, `* 0 # D`. Columns C1–C4 connect to RB0–RB3; the fourth column uses physical pin 36. All controls use this keypad, with no separate pushbuttons. A–D do not change the editor, but still pause a running timer or acknowledge DONE. Low-voltage programming stays disabled to free RB3 from its PGM function.
 
 `keypad_get_key()` runs a scan approximately every 5 ms. A new candidate must remain unchanged for at least 25 ms before it becomes the stable value. `armed` becomes true only after a stable all-keys-released condition.
 

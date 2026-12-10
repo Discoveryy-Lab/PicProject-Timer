@@ -1,6 +1,6 @@
 # PicTimer
 
-A keypad-controlled countdown timer built around the **PIC16F887**, a **4×3 matrix keypad**, a **16×2 I²C LCD**, an LED and a buzzer.
+A keypad-controlled countdown timer built around the **PIC16F887**, a **4×4 matrix keypad**, a **16×2 I²C LCD**, an LED and a buzzer.
 
 Firmware is written for **Microchip MPLAB XC8 on Linux**, using the **internal 8 MHz oscillator**. Programming uses **PICkit 2 through a local Docker image on Linux**, so the programmer's compiler and USB libraries stay inside the container.
 
@@ -21,6 +21,9 @@ SET HH:MM:SS
 | `*` | Move to the previous digit; stop at the first digit |
 | `#` | Move to the next digit |
 | `#` at the last digit | Start or resume the timer |
+| `A`–`D` | No editing action; like any key, pause a running timer or acknowledge DONE |
+
+All user controls are on the keypad; no separate pushbuttons are connected.
 
 Hours range from `00` to `99`; minutes and seconds range from `00` to `59`. The tens digits for minutes and seconds reject `6`–`9`. Starting `00:00:00` shows `SET TIME > ZERO` and keeps the editor open.
 
@@ -54,7 +57,7 @@ The LED and buzzer repeat **250 ms on, 250 ms off** until any key is pressed. Th
 | Connection | PIC signal | DIP pin |
 | --- | --- | --- |
 | Keypad R1 / R2 / R3 / R4 | RD0 / RD1 / RD2 / RD3 | 19 / 20 / 21 / 22 |
-| Keypad C1 / C2 / C3 | RB0 / RB1 / RB2 | 33 / 34 / 35 |
+| Keypad C1 / C2 / C3 / C4 | RB0 / RB1 / RB2 / RB3 | 33 / 34 / 35 / 36 |
 | LCD SCL | RC3/SCL | 18 |
 | LCD SDA | RC4/SDA | 23 |
 | LED output | RD4 | 27 |
@@ -63,7 +66,7 @@ The LED and buzzer repeat **250 ms on, 250 ms off** until any key is pressed. Th
 | Ground, both connected | VSS | 12 and 31 |
 | Reset / programming voltage | MCLR/VPP | 1 |
 
-The firmware enables internal pull-ups on the three keypad column inputs. It drives only the selected row low and leaves the others as inputs, avoiding competing row outputs when several buttons are pressed.
+The firmware enables internal pull-ups on the four keypad column inputs. It drives only the selected row low and leaves the others as inputs, avoiding competing row outputs when several buttons are pressed.
 
 ### Wiring diagram
 
@@ -79,7 +82,7 @@ flowchart LR
     V5["+5 V rail"]
     GND["Common ground rail"]
     PIC["PIC16F887 · 40-pin DIP<br/>Internal 8 MHz oscillator<br/>VDD: 11 + 32 · VSS: 12 + 31<br/>No crystal on pins 13 / 14"]
-    KEYS["4×3 keypad<br/>R1 R2 R3 R4 / C1 C2 C3"]
+    KEYS["4×4 keypad<br/>R1 R2 R3 R4 / C1 C2 C3 C4"]
     LCD["16×2 LCD + PCF8574 backpack<br/>VCC · GND · SCL · SDA"]
     LED["330 Ω → LED anode<br/>LED cathode → ground"]
     BASE["1 kΩ base resistor"]
@@ -93,7 +96,7 @@ flowchart LR
     V5 ---|"PIC pins 11 and 32"| PIC
     GND ---|"PIC pins 12 and 31"| PIC
     KEYS ---|"R1→19, R2→20, R3→21, R4→22"| PIC
-    KEYS ---|"C1→33, C2→34, C3→35"| PIC
+    KEYS ---|"C1→33, C2→34, C3→35, C4→36"| PIC
     PIC ---|"18→SCL, 23→SDA"| LCD
     V5 ---|"VCC"| LCD
     GND ---|"GND"| LCD
@@ -117,15 +120,16 @@ Add one **100 nF capacitor between pins 11 and 12** and another **between pins 3
 
 | Matrix line | Keys on that line | Connect to PIC |
 | --- | --- | --- |
-| R1 | `1`, `2`, `3` | RD0, pin 19 |
-| R2 | `4`, `5`, `6` | RD1, pin 20 |
-| R3 | `7`, `8`, `9` | RD2, pin 21 |
-| R4 | `*`, `0`, `#` | RD3, pin 22 |
+| R1 | `1`, `2`, `3`, `A` | RD0, pin 19 |
+| R2 | `4`, `5`, `6`, `B` | RD1, pin 20 |
+| R3 | `7`, `8`, `9`, `C` | RD2, pin 21 |
+| R4 | `*`, `0`, `#`, `D` | RD3, pin 22 |
 | C1 | `1`, `4`, `7`, `*` | RB0, pin 33 |
 | C2 | `2`, `5`, `8`, `0` | RB1, pin 34 |
 | C3 | `3`, `6`, `9`, `#` | RB2, pin 35 |
+| C4 | `A`, `B`, `C`, `D` | RB3, pin 36 |
 
-Use continuity mode on the disconnected keypad to identify its seven wires if the connector is unlabeled. Do not assume the connector order matches this table.
+Use continuity mode on the disconnected keypad to identify its eight wires if the connector is unlabeled. Do not assume the connector order matches this table. The new fourth column connects to **RB3, pin 36**. Low-voltage programming is disabled in the firmware so RB3 works as a keypad input.
 
 ### Supply, LED and buzzer
 
@@ -372,7 +376,7 @@ These checks require the real circuit and a successfully compiled HEX.
 | Power-up and zero start | Zeroed editor; `#` beyond zero refuses to start |
 | Entry, navigation and limits | `*` stops at first digit; `#` advances; minute/second tens reject `6`–`9` |
 | Short run and borrowing | `00:00:03` lasts three seconds; `00:01:00` becomes `00:00:59` after one second |
-| Pause/edit/resume and held keys | First press only pauses; release and next press edits; hold produces no repeat; resume retains edited value |
+| Pause/edit/resume and held keys | First press only pauses (including A–D); release and next number press edits; hold produces no repeat; resume retains edited value |
 | Completion and acknowledgment | LED/buzzer pulse at zero; any new press silences them and returns to a zeroed editor |
 
 Also observe several minutes of countdown across the millisecond wrap, verify the correct buzzer mode, and compare a longer run with a reference clock if timing accuracy matters.
